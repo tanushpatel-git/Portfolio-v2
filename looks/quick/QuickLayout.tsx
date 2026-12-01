@@ -37,7 +37,7 @@ export function QuickLayout({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <ThemeSurfaceSync />
-      <div className="quick-root min-h-screen w-full bg-white text-black dark:bg-black dark:text-zinc-50">
+      <div className="quick-root mx-auto min-h-screen w-full max-w-[640px] bg-white text-black dark:bg-black dark:text-zinc-50">
         {children}
       </div>
     </ThemeProvider>
