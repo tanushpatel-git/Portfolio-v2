@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tanush Patel Portfolio (React + Vite)
 
-## Getting Started
+This portfolio is a plain **React 19** single-page application built with **Vite 7**, **React Router**, and **Tailwind CSS v4**. (Previously Next.js; no Next.js server or dependencies remain.)
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Editing any file under `src/` hot-reloads in the browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` — regenerate `sitemap.xml` / `robots.txt` and start the Vite dev server on port `3000`.
+- `npm run build` — type-check with TypeScript and produce the production bundle in `dist/`.
+- `npm run preview` — serve the production build locally on port `3000`.
+- `npm run lint` — run ESLint.
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+All client environment variables use Vite's `VITE_` prefix (see `.env.example`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `VITE_SITE_URL` — public origin used in `sitemap.xml` and `robots.txt` (defaults to `http://localhost:3000`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+GitHub profile, repo, contribution, and organization data are fetched directly in the browser from public, CORS-enabled GitHub endpoints and cached in `localStorage` (no backend or `GITHUB_TOKEN` required).
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+index.html            HTML entry with SEO metadata, fonts, and theme boot script
+public/               Static assets (images, audio, videos, fonts, _redirects)
+scripts/              Build helper that generates public/sitemap.xml and robots.txt
+src/
+  main.tsx            React root + BrowserRouter
+  App.tsx             Route definitions (React Router)
+  index.css           Tailwind v4 + Geist @font-face setup + global styles
+  pages/              Route-level pages (classic pages under /classic, /about, /setting)
+  component/          Shared components, plus Image.tsx and Link.tsx helpers
+  lib/                Utilities and client-side GitHub data fetching
+  quick/              Quick layout, pages, components, and local theme provider
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Routes
+
+- Quick experience: `/`, `/projects`, `/project/:slug`, `/experience`, `/contact`, `/pull-requests`
+- Classic portfolio shell: `/classic`, `/about`, `/classic/projects`, `/classic/project/:slug`, `/setting`
+
+Because routing happens in the browser (`BrowserRouter`), static hosts need a SPA fallback rewrite to `index.html`. `public/_redirects` is included for Netlify and `vercel.json` is included for Vercel.
