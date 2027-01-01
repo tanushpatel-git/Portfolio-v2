@@ -1,17 +1,10 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Agent notes
 
-## This is NOT the Next.js you know
+This is a plain **React + Vite** app (not Next.js, not NestJS).
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- Entry: `index.html` → `src/main.tsx` → `src/App.tsx` (React Router).
+- Path aliases: `@/*` → `src/*`, `@quick/*` → `src/quick/*`.
+- Styling: Tailwind CSS v4 via `@tailwindcss/vite`. `src/index.css` defines Geist `@font-face`; `src/quick/quick.css` holds Quick theme tokens.
+- Use `@/component/Link` for SPA links (`href` prop) and `@/component/Image` for images (`next/image`-style props like `fill`, `priority`, `sizes` are supported).
+- Theme state comes from `@quick/components/theme-provider` (`useTheme` / `ThemeProvider`), not `next-themes`.
+- Keep browser code free of Node-only modules (`node:fs`, `node:path`) and never expose private tokens to the client.
