@@ -34,7 +34,6 @@ export default defineConfig(({ mode }) => {
       port: 3000,
     },
     build: {
-      // Three.js is code-split and only loaded on routes that render 3D scenes.
       chunkSizeWarningLimit: 600,
     },
   };

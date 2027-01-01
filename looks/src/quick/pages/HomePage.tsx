@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CurrentTime } from "@quick/components/CurrentTime";
-import { ProjectsGrid } from "@quick/components/ProjectsGrid";
+import { ProjectShowcase } from "@quick/components/project-showcase/ProjectShowcase";
 import { ExperienceList } from "@quick/components/ExperienceList";
-import { FooterBackground } from "@quick/components/FooterBackground";
+import { ExperienceTimeline } from "@quick/components/ExperienceTimeline";
+import { AchievementSection } from "@quick/components/AchievementSection";
+import { SlingButton } from "@quick/components/SlingButton";
+import { GridDistortion } from "@quick/components/GridDistortion";
 import { CommandMenu } from "@quick/components/command-menu";
-import Link from "@/component/Link";
 import { BannerParticles } from "@quick/components/BannerParticles";
 import Image from "@/component/Image";
 import {
@@ -34,8 +36,14 @@ import {
   SiTypescript,
   SiFramer,
   SiCplusplus,
+  SiFlutter,
+  SiDart,
+  SiPostgresql,
+  SiLangchain,
+  SiLangflow,
+  SiLanggraph,
 } from "react-icons/si";
-import { GalleryHorizontal, MoveVertical, Pause, Play, Send } from "lucide-react";
+import { Activity, Brain, ChartNoAxesCombined, GalleryHorizontal, MessagesSquare, MoveVertical, Network, Send } from "lucide-react";
 
 const skills = [
   { name: "React", icon: SiReact },
@@ -66,80 +74,114 @@ const skills = [
   { name: "Git", icon: SiGit },
   { name: "Github", icon: SiGithub },
   { name: "Postman", icon: SiPostman },
+  { name: "Flutter", icon: SiFlutter },
+  { name: "Dart", icon: SiDart },
+  { name: "PostgreSQL", icon: SiPostgresql },
+  { name: "LangChain", icon: SiLangchain },
+  { name: "LangFlow", icon: SiLangflow },
+  { name: "LangGraph", icon: SiLanggraph },
+  { name: "LangSmith", icon: Activity },
+  { name: "Langfuse", icon: ChartNoAxesCombined },
+  { name: "Machine Learning", icon: Brain },
+  { name: "Deep Learning", icon: Network },
+  { name: "NLP", icon: MessagesSquare },
 ];
 
-const lightBannerPlaceholder =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 11'%3E%3Crect width='32' height='11' fill='%23d9e5e7'/%3E%3C/svg%3E";
-const darkBannerPlaceholder =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 11'%3E%3Crect width='32' height='11' fill='%23071329'/%3E%3C/svg%3E";
+const skillColors: Record<string, string> = {
+  React: "#61dafb", Next: "#eeeeee", Express: "#b4b4b8", Node: "#5fa04e",
+  MongoDB: "#47a248", Mongoose: "#d33c46", Firebase: "#ffca28", Tailwind: "#38bdf8",
+  Bootstrap: "#9566e8", HTML: "#e34f26", CSS: "#3694df", GSAP: "#88ce02",
+  Motion: "#b981f0", "Locomotive Scroll": "#ff604b", Swiper: "#8062ff",
+  "Chart.js": "#ff6384", "React Router": "#f44250", "Redux Toolkit": "#9b73e8",
+  JavaScript: "#f7df1e", TypeScript: "#3178c6", Java: "#f89820", Python: "#ffd343",
+  Go: "#00add8", "C/C++": "#659ad2", SQL: "#e48e00", Git: "#f05032",
+  Github: "#eeeeee", Postman: "#ff6c37",
+  Flutter: "#54c5f8", Dart: "#00a4dc", PostgreSQL: "#6095c5", LangChain: "#3c9b8f",
+  LangFlow: "#f28bdb", LangGraph: "#6b9eff", LangSmith: "#f28c45", Langfuse: "#a78bfa",
+  "Machine Learning": "#38bdf8", "Deep Learning": "#a78bfa", NLP: "#2dd4bf",
+};
 
 export default function Home() {
-  const [motionPaused, setMotionPaused] = useState(false);
+  const [selectedExperience, setSelectedExperience] = useState(2);
+  const [highlightedSkills, setHighlightedSkills] = useState<number[]>([0, 3, 6, 9, 12, 21]);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    const advance = () => {
+      if (reducedMotion.matches) return;
+      const slot = Math.floor(Math.random() * 6);
+      const choice = Math.random();
+      setHighlightedSkills((current) => {
+        const colors = new Set(current.map((index) => skillColors[skills[index].name]));
+        const candidates = skills.map((_, index) => index).filter((index) => !colors.has(skillColors[skills[index].name]));
+        if (!candidates.length) return current;
+        const next = [...current];
+        next[slot] = candidates[Math.floor(choice * candidates.length)];
+        return next;
+      });
+      timer = window.setTimeout(advance, 900 + Math.random() * 700);
+    };
+    const updateMotion = () => {
+      window.clearTimeout(timer);
+      if (!reducedMotion.matches) timer = window.setTimeout(advance, 900);
+    };
+    updateMotion();
+    reducedMotion.addEventListener("change", updateMotion);
+    return () => {
+      window.clearTimeout(timer);
+      reducedMotion.removeEventListener("change", updateMotion);
+    };
+  }, []);
 
   return (
-    <div className="min-h-screen w-full bg-white dark:bg-black relative overflow-x-hidden transition-colors duration-300">
+    <div className="min-h-screen w-full bg-black text-zinc-100 relative">
 
-      <header className="relative z-30 flex min-h-[96px] items-center justify-between gap-5 py-4">
-        <div className="flex min-w-0 items-center gap-10 lg:gap-16">
-          <a href="/" className="shrink-0 text-[27px] font-semibold tracking-[-0.04em] text-zinc-100">Tanush</a>
-          <nav aria-label="Main navigation" className="hidden items-center gap-8 text-[17px] text-zinc-400 md:flex lg:gap-10 lg:text-[19px]">
+      <header className="home-header relative z-30 min-h-[60px] py-2">
+        <div className="home-header-links">
+          <a href="/" className="shrink-0 text-[20px] font-semibold tracking-[-0.04em] text-zinc-100">Tanush</a>
+          <nav aria-label="Main navigation" className="home-header-nav text-[15px] text-zinc-400">
             <a className="transition hover:text-white" href="#projects">Projects</a>
             <a className="transition hover:text-white" href="#experience">Experience</a>
-            <a className="transition hover:text-white" href="#skills">Skills</a>
+            <a className="transition hover:text-white" href="#achievements">Achievements</a>
           </nav>
         </div>
-        <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-          <button
-            type="button"
-            onClick={() => setMotionPaused((paused) => !paused)}
-            aria-label={motionPaused ? "Resume banner animation" : "Pause banner animation"}
-            aria-pressed={motionPaused}
-            className="hidden h-14 w-14 items-center justify-center rounded-2xl border-2 border-violet-300 text-zinc-300 transition hover:bg-violet-300/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300 sm:flex"
-          >
-            {motionPaused ? <Play aria-hidden="true" className="h-5 w-5 fill-current" /> : <Pause aria-hidden="true" className="h-5 w-5" />}
-          </button>
-          <div className="hidden sm:block"><CommandMenu variant="search" /></div>
-          <a href="mailto:tanush000patel@gmail.com" className="flex h-12 items-center rounded-2xl bg-zinc-100 px-5 text-[15px] font-medium text-zinc-950 transition hover:bg-white sm:px-7 sm:text-[17px]">Get in touch</a>
+        <div className="home-header-actions">
+          <div className="home-header-search"><CommandMenu variant="search" /></div>
+          <a href="mailto:tanush000patel@gmail.com" className="flex h-9 items-center rounded-xl bg-white px-5 text-[12px] font-medium text-zinc-950 transition hover:bg-zinc-200 sm:px-7 sm:text-[17px]">Get in touch</a>
         </div>
       </header>
 
       {/* Banner artwork */}
-      <div className="relative mt-6 h-[clamp(220px,30.4vw,520px)] overflow-hidden rounded-[24px] bg-white shadow-[0_4px_12px_rgba(2,6,23,0.04)] dark:bg-black dark:shadow-[0_4px_12px_rgba(2,6,23,0.10)] sm:rounded-[28px]">
-        <Image
-          src="/seventh-hokage-beneath-golden-skies.png"
-          alt=""
-          fill
-          fetchPriority="high"
-          sizes="(min-width: 1700px) 1700px, 100vw"
-          quality={70}
-          placeholder="blur"
-          blurDataURL={lightBannerPlaceholder}
-          className="object-cover object-center dark:hidden"
-        />
-        <Image
-          src="/seventh-hokage-beneath-golden-skies.png"
-          alt=""
-          fill
-          fetchPriority="high"
-          sizes="(min-width: 1700px) 1700px, 100vw"
-          quality={70}
-          placeholder="blur"
-          blurDataURL={darkBannerPlaceholder}
-          className="hidden object-cover object-center dark:block"
-        />
-        <BannerParticles paused={motionPaused} />
-        <div className="absolute inset-x-0 bottom-0 h-10 pointer-events-none z-[5] bg-gradient-to-t from-white/90 to-transparent dark:from-black/50 dark:to-transparent" />
-        <div className="absolute left-0 top-0 bottom-0 w-8 pointer-events-none z-20 bg-gradient-to-r from-white/90 to-transparent dark:from-black/40 dark:to-transparent" />
-        <div className="absolute right-0 top-0 bottom-0 w-8 pointer-events-none z-20 bg-gradient-to-l from-white/90 to-transparent dark:from-black/40 dark:to-transparent" />
+      <div className="relative mt-3 aspect-[3.365/1] min-h-[190px] overflow-hidden rounded-[24px] bg-[#09090b] shadow-[0_4px_12px_rgba(2,6,23,0.04)] dark:shadow-[0_4px_12px_rgba(2,6,23,0.10)] sm:rounded-[28px]">
+        <div className="absolute inset-0 grid grid-cols-[1fr_2fr_1fr]">
+          {["Vedio.mov", "Vedio2.mov", "Vedio3.mov"].map((file, index) => (
+            <video
+              key={file}
+              src={`/VideoHeader/${file}`}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload={index === 0 ? "auto" : "metadata"}
+              aria-hidden="true"
+              className="h-full w-full bg-[#09090b] object-cover"
+            />
+          ))}
+        </div>
+        <BannerParticles />
+        <div className="absolute inset-x-0 bottom-0 h-10 pointer-events-none z-[5] bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="absolute left-0 top-0 bottom-0 w-8 pointer-events-none z-20 bg-gradient-to-r from-black/40 to-transparent" />
+        <div className="absolute right-0 top-0 bottom-0 w-8 pointer-events-none z-20 bg-gradient-to-l from-black/40 to-transparent" />
         <div className="absolute bottom-3 right-2 z-10 pointer-events-auto">
           <CurrentTime />
         </div>
       </div>
 
       {/* Intro */}
-      <section className="relative z-10 -mt-10 grid gap-8 px-3 pb-10 min-[1650px]:-mt-[100px] min-[1650px]:grid-cols-[1.22fr_1fr] min-[1650px]:gap-12 sm:px-6">
-        <div className="relative min-h-[190px] pt-8 min-[1650px]:min-h-[360px] min-[1650px]:pt-[140px]">
-          <div className="absolute left-0 top-[-24px] h-[120px] w-[120px] overflow-hidden rounded-[22px] border-[5px] border-zinc-950 bg-zinc-900 shadow-xl dark:border-zinc-950 min-[1650px]:top-0 min-[1650px]:h-[240px] min-[1650px]:w-[240px] min-[1650px]:rounded-[28px] min-[1650px]:border-[7px]">
+      <section className="relative z-10 -mt-10 grid gap-8 px-3 pb-10 min-[720px]:-mt-[50px] min-[720px]:grid-cols-[1.05fr_1fr] min-[720px]:gap-8 sm:px-6">
+        <div className="relative min-h-[190px] pt-8 min-[720px]:min-h-[210px] min-[720px]:pt-[75px]">
+          <div className="absolute left-0 top-[-24px] h-[120px] w-[120px] overflow-hidden rounded-[22px] border-[5px] border-zinc-950 bg-zinc-900 shadow-xl dark:border-zinc-950 min-[720px]:top-0">
             <Image
               src="/avatar.png"
               alt="Tanush Patel"
@@ -148,29 +190,29 @@ export default function Home() {
               quality={90}
               priority
               fetchPriority="high"
-              sizes="(min-width: 1650px) 240px, 120px"
+              sizes="120px"
               className="h-full w-full origin-center translate-y-1 scale-[1.1] object-cover opacity-90 grayscale contrast-100 mix-blend-multiply dark:mix-blend-normal"
             />
           </div>
-          <div className="pl-[132px] pt-2 min-[1650px]:pl-[290px] min-[1650px]:pt-0">
-            <h1 className="flex items-center gap-2 text-[clamp(32px,4.4vw,76px)] font-medium tracking-[-0.045em] leading-[1.02] text-zinc-100">
+          <div className="pl-[132px] pt-2 min-[720px]:pl-[140px] min-[720px]:pt-0">
+            <h1 className="flex items-center gap-2 text-[clamp(32px,2.6vw,42px)] font-medium tracking-[-0.045em] leading-[1.02] text-zinc-100">
               Tanush Patel
-              <span aria-label="Verified" title="Verified" className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-[13px] font-bold text-zinc-950 min-[1650px]:h-8 min-[1650px]:w-8 min-[1650px]:text-xl">✓</span>
+              <span aria-label="Verified" title="Verified" className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-[13px] font-bold text-zinc-950">✓</span>
             </h1>
-            <p className="mt-5 text-base leading-snug text-zinc-200 min-[1650px]:text-[27px]">Full-stack developer · Designer</p>
-            <p className="mt-3 flex items-center gap-2 text-base text-zinc-400 min-[1650px]:text-[25px]"><span className="h-3 w-3 rounded-full bg-emerald-400 ring-[7px] ring-emerald-400/10" />Building thoughtful things for the web</p>
+            <p className="mt-4 text-[15px] leading-snug text-zinc-200">Full-stack developer · Designer</p>
+            <p className="mt-2 flex items-center gap-2 text-[15px] text-zinc-400"><span className="h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/10" />Building thoughtful things for the web</p>
           </div>
         </div>
 
-        <div className="max-w-[760px] pt-2 min-[1650px]:pt-[140px]">
-          <p className="text-[20px] font-medium leading-[1.4] tracking-[-0.015em] text-zinc-100 min-[1650px]:text-[28px]">Digital products designed and built end to end.</p>
-          <p className="mt-2 text-[17px] leading-[1.65] tracking-[0.005em] text-zinc-400 min-[1650px]:text-[26px]">Building thoughtful experiences across full-stack development, interface design, and AI-powered products.</p>
-          <p className="mt-1 text-[17px] leading-[1.65] tracking-[0.005em] text-zinc-400 min-[1650px]:text-[26px]">From first idea to production, I turn complex problems into useful, polished software.</p>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <a href="#projects" className="rounded-2xl bg-zinc-100 px-7 py-4 text-[18px] font-medium text-zinc-950 transition hover:bg-white min-[1650px]:text-[22px]">My work</a>
-            <a href="mailto:tanush000patel@gmail.com" className="flex items-center gap-3 rounded-2xl bg-zinc-800 px-7 py-4 text-[18px] font-medium text-white transition hover:bg-zinc-700 min-[1650px]:text-[22px]"><Send aria-hidden="true" className="h-5 w-5" />Send an email</a>
+        <div className="max-w-[470px] pt-2 min-[720px]:pt-[75px]">
+          <p className="text-[15px] font-medium leading-[1.45] tracking-[-0.015em] text-zinc-100">Digital products designed and built end to end.</p>
+          <p className="mt-1 text-[15px] leading-[1.55] tracking-[0.005em] text-zinc-400">Building thoughtful experiences across full-stack development, interface design, and AI-powered products.</p>
+          <p className="mt-1 text-[15px] leading-[1.55] tracking-[0.005em] text-zinc-400">From first idea to production, I turn complex problems into useful, polished software.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <SlingButton onSend={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}>My work</SlingButton>
+            <a href="mailto:tanush000patel@gmail.com" className="flex items-center gap-2 rounded-xl bg-zinc-800 px-5 py-3 text-[15px] font-medium text-white transition hover:bg-zinc-700"><Send aria-hidden="true" className="h-4 w-4" />Send an email</a>
           </div>
-          <div id="contact" className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[17px] text-zinc-400 min-[1650px]:text-[23px]">
+          <div id="contact" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-zinc-400">
             <a className="transition hover:text-white" href="https://github.com/tanushpatel-git" target="_blank" rel="noreferrer">GitHub</a>
             <a className="transition hover:text-white" href="https://www.linkedin.com/in/tanush-patel-52b0823b4" target="_blank" rel="noreferrer">LinkedIn</a>
             <a className="transition hover:text-white" href="mailto:tanush000patel@gmail.com">Email</a>
@@ -179,117 +221,37 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="relative z-10 px-3 sm:px-6">
+      <div className="relative z-10 flex flex-col px-3 sm:px-6">
 
         {/* Experiences */}
-        <div id="experience" className="mt-6 flex flex-col relative z-10 scroll-mt-24">
-          {/* Top full-width line */}
-          <div
-            className="absolute top-0 left-[-100vw] right-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15] pointer-events-none"
-            style={{
-              maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
-              WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)'
-            }}
-          />
-          {/* Top Line Intersections */}
-          <div className="absolute top-0 -left-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-          <div className="absolute top-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-
+        <div id="experience" className="order-2 mt-6 flex flex-col relative z-10 scroll-mt-24">
           <div className="py-2 relative">
-            <h2 className="text-[18px] font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Experiences</h2>
-            {/* Bottom full-width line */}
-            <div
-              className="absolute bottom-0 left-[-100vw] right-[-100vw] h-0 border-b border-black/30 dark:border-white/[0.15] pointer-events-none"
-              style={{
-                maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
-                WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)'
-              }}
+            <h2 className="text-[24px] sm:text-[28px] font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Experiences</h2>
+          </div>
+
+          <div className="mb-4 h-[290px] overflow-hidden sm:h-[320px]">
+            <ExperienceTimeline
+              showTitle={false}
+              activeIndex={selectedExperience}
+              onSelect={setSelectedExperience}
             />
-            {/* Bottom Line Intersections */}
-            <div className="absolute bottom-0 -left-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-            <div className="absolute bottom-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
           </div>
 
           <div className="block mt-0">
-            <ExperienceList />
+            <ExperienceList activeIndex={selectedExperience} onSelect={setSelectedExperience} />
 
-            {/* View All Button */}
-            <div className="py-4 px-4 -mx-4 flex justify-center relative hover:bg-zinc-50 dark:hover:bg-zinc-900/20 transition-colors cursor-pointer rounded-b-lg mt-0">
-              <div className="absolute bottom-0 left-[-100vw] right-[-100vw] h-0 border-b border-black/30 dark:border-white/[0.15] pointer-events-none" style={{ maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)', WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)' }} />
-              {/* Bottom Line Intersections */}
-              <div className="absolute bottom-0 left-0 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-              <div className="absolute bottom-0 right-0 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-              <Link href="/experience" className="relative group block mt-0">
-                <div className="absolute -inset-[5px] border border-black/5 dark:border-white/5 rounded-[11px] pointer-events-none transition-colors duration-300 group-hover:border-black/10 dark:group-hover:border-white/10" />
-                <div className="relative flex items-center gap-1.5 px-4 py-2 bg-zinc-50 hover:bg-zinc-100 dark:bg-[#09090b] dark:hover:bg-[#121214] text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 rounded-[6px] text-[13px] font-medium transition-all duration-300 border border-black/5 dark:border-white/5 shadow-sm shadow-black/20 dark:shadow-lg dark:shadow-black/80">
-                  View All
-                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-zinc-300 transition-colors" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <line x1="7" y1="17" x2="17" y2="7"></line>
-                    <polyline points="7 7 17 7 17 17"></polyline>
-                  </svg>
-                </div>
-              </Link>
-            </div>
+
           </div>
         </div>
 
         {/* Projects */}
-        <div id="projects" className="mt-0 flex flex-col relative z-10 scroll-mt-24">
-          <div className="py-2 relative mt-1">
-            <h2 className="text-[18px] font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Projects</h2>
+        <ProjectShowcase />
 
-            {/* Horizontal line below Projects heading */}
-            <div className="absolute bottom-0 left-[-100vw] right-[-100vw] h-0 border-b border-black/30 dark:border-white/[0.15] pointer-events-none" style={{ maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)', WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)' }} />
-            {/* Intersections */}
-            <div className="absolute bottom-0 -left-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-            <div className="absolute bottom-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-            <div className="absolute bottom-0 left-1/2 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-          </div>
-
-          {/* Grid Container */}
-          <div className="relative pt-6 pb-12 px-4">
-            {/* Center Vertical Line */}
-            <div className="absolute top-0 bottom-6 left-1/2 w-0 border-r border-black/30 dark:border-white/[0.15] pointer-events-none -translate-x-1/2 hidden md:block" style={{ maskImage: 'repeating-linear-gradient(to bottom, black 0, black 1px, transparent 1px, transparent 6px)', WebkitMaskImage: 'repeating-linear-gradient(to bottom, black 0, black 1px, transparent 1px, transparent 6px)' }} />
-
-            <ProjectsGrid />
-
-            {/* Bottom Horizontal Line */}
-            <div className="absolute bottom-0 left-[-100vw] right-[-100vw] h-0 border-b border-black/30 dark:border-white/[0.15] pointer-events-none" style={{ maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)', WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)' }} />
-            {/* Intersections */}
-            <div className="absolute bottom-0 -left-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-            <div className="absolute bottom-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 translate-y-1/2 pointer-events-none z-20" />
-            {/* Center dot removed to prevent crossing the outline gap of the View All button */}
-          </div>
-
-          {/* View All Button */}
-          <div className="flex justify-center -mt-[19px] pb-0 relative z-20">
-            <Link href="/projects" className="relative group block">
-              <div className="absolute -inset-[5px] border border-black/5 dark:border-white/5 rounded-[11px] pointer-events-none transition-colors duration-300 group-hover:border-black/10 dark:group-hover:border-white/10" />
-              <div className="relative flex items-center gap-1.5 px-4 py-2 bg-zinc-50 hover:bg-zinc-100 dark:bg-[#09090b] dark:hover:bg-[#121214] text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 rounded-[6px] text-[13px] font-medium transition-all duration-300 border border-black/5 dark:border-white/5 shadow-sm shadow-black/20 dark:shadow-lg dark:shadow-black/80">
-                View All
-                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-zinc-300 transition-colors" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <line x1="7" y1="17" x2="17" y2="7"></line>
-                  <polyline points="7 7 17 7 17 17"></polyline>
-                </svg>
-              </div>
-            </Link>
-          </div>
-        </div>
+        {/* Achievements */}
+        <AchievementSection />
 
         {/* Skills */}
-        <div id="skills" className="mt-6 flex flex-col relative z-10 scroll-mt-24">
-          {/* Top full-width line */}
-          <div
-            className="absolute top-0 left-[-100vw] right-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15] pointer-events-none"
-            style={{
-              maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
-              WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)'
-            }}
-          />
-          {/* Top Line Intersections */}
-          <div className="absolute top-0 -left-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-          <div className="absolute top-0 -right-4 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-
+        <div id="skills" className="order-4 mt-6 flex flex-col relative z-10 scroll-mt-24">
           <div className="py-2 relative mt-1">
             <h2 className="text-[18px] font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">Skills & Technologies</h2>
 
@@ -302,13 +264,16 @@ export default function Home() {
 
           <div className="relative pt-6 pb-2">
             <div className="flex flex-wrap gap-2 w-full">
-              {skills.map((skill) => {
+              {skills.map((skill, index) => {
                 const SkillIcon = skill.icon;
+                const active = highlightedSkills.includes(index);
+                const color = skillColors[skill.name];
 
                 return (
-                  <div key={skill.name} className="grow flex items-center justify-center gap-2 px-3 py-1.5 bg-zinc-50 hover:bg-zinc-100 dark:bg-[#0a0a0a] dark:hover:bg-[#121214] border border-black/30 dark:border-white/[0.15] rounded-[6px] transition-colors duration-200 cursor-default">
-                    <SkillIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-500 opacity-80" />
-                    <span className="text-[13px] font-medium text-zinc-600 dark:text-zinc-400">{skill.name}</span>
+                  <div key={skill.name} className="grow flex items-center justify-center gap-2 px-3 py-1.5 bg-zinc-50 dark:bg-[#0a0a0a] border border-black/30 dark:border-white/[0.15] rounded-[6px] transition-[background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none cursor-default"
+                    style={active ? { borderColor: color, backgroundColor: `color-mix(in srgb, ${color} 13%, #0a0a0a)`, boxShadow: `0 0 16px color-mix(in srgb, ${color} 24%, transparent)` } : undefined}>
+                    <SkillIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-colors duration-300 motion-reduce:transition-none" style={active ? { color } : undefined} />
+                    <span className="text-[13px] font-medium text-zinc-600 dark:text-zinc-400 transition-colors duration-300 motion-reduce:transition-none" style={active ? { color } : undefined}>{skill.name}</span>
                   </div>
                 );
               })}
@@ -317,7 +282,7 @@ export default function Home() {
         </div>
 
         {/* Minimal Quote Section */}
-        <div className="mt-2 flex flex-col items-center justify-center relative py-6">
+        <div className="order-5 mt-2 flex flex-col items-center justify-center relative py-6">
           <div className="max-w-[480px] w-full flex flex-col items-center">
             <h3 className="text-[16px] font-medium text-center leading-relaxed text-zinc-500 dark:text-zinc-400 mb-6 italic">
               &quot;Do so much work that it would be unreasonable<br className="hidden md:block" /> for you to not be successful.&quot;
@@ -331,22 +296,13 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Fading Grid Filler */}
-        <div className="flex-grow w-[calc(100%+32px)] -mx-4 h-[300px] relative mt-4">
-          {/* Top full-width line */}
-          <div
-            className="absolute top-0 left-[-100vw] right-[-100vw] h-0 border-t border-black/30 dark:border-white/[0.15] pointer-events-none z-10"
-            style={{
-              maskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)',
-              WebkitMaskImage: 'repeating-linear-gradient(to right, black 0, black 1px, transparent 1px, transparent 6px)'
-            }}
+        <footer className="relative order-6 mt-4 mb-4 w-full aspect-[1672/941]">
+          <GridDistortion
+            imageSrc="/fotter.png"
+            className="absolute inset-y-0 left-1/2 h-full w-screen -translate-x-1/2"
+            alt="Purple pixel-art bedroom with a sleeping character and a “Hi to use” message"
           />
-          {/* Intersections */}
-          <div className="absolute top-0 left-0 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-          <div className="absolute top-0 right-0 w-[2px] h-[2px] bg-black/50 dark:bg-white/[0.25] translate-x-1/2 -translate-y-1/2 pointer-events-none z-20" />
-
-          <FooterBackground />
-        </div>
+        </footer>
 
       </div>
 

@@ -1,5 +1,5 @@
 import Image from "@/component/Image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./ExperienceTimeline.module.css";
 
 type TimelineItem = {
@@ -32,26 +32,26 @@ const timelineItems: TimelineItem[] = [
       "border-[#0369a1] bg-[#0369a1] text-white hover:border-[#0284c7] hover:bg-[#0284c7]",
   },
   {
-    label: "Independent Projects",
-    shortLabel: "Projects",
-    dates: "2026 – Present",
-    detail: "Data Science & Developer",
+    label: "Bleep Education",
+    shortLabel: "Bleep",
+    dates: "Jan 2026 – Mar 2026",
+    detail: "Intern",
     experienceIndex: 1,
     start: 59,
-    end: 100,
+    end: 72,
     align: "start",
-    icon: "/Experience-image/tlux-lazy.webp",
+    icon: "/BleepImg.png",
     barClassName:
       "border-[#6d28d9] bg-[#6d28d9] text-white hover:border-[#7c3aed] hover:bg-[#7c3aed]",
   },
   {
     label: "Self-Taught Journey",
     shortLabel: "Self-taught",
-    dates: "2024 – 2025",
+    dates: "2025 – Present",
     detail: "Full Stack Developer",
     experienceIndex: 2,
     start: 0,
-    end: 54,
+    end: 100,
     align: "start",
     icon: "/Experience-image/codeera.webp",
     barClassName:
@@ -61,18 +61,63 @@ const timelineItems: TimelineItem[] = [
 
 type ExperienceTimelineProps = {
   onSelect: (experienceIndex: number) => void;
+  showTitle?: boolean;
+  activeIndex?: number;
 };
 
-export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
+const experienceColors = ["#0369a1", "#6d28d9", "#047857"];
+
+export function ExperienceTimeline({ onSelect, showTitle = true, activeIndex }: ExperienceTimelineProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [localActiveIndex, setLocalActiveIndex] = useState(2);
+  const selectedIndex = activeIndex ?? localActiveIndex;
+  const selectedItem = timelineItems[selectedIndex] ?? timelineItems[0];
+  const selectedPosition = Math.min(97, Math.max(3, selectedItem.start));
+  const [isWalking, setIsWalking] = useState(false);
+  const hasMounted = useRef(false);
+
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
+    setIsWalking(true);
+    const timer = window.setTimeout(() => setIsWalking(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [selectedIndex]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
 
-    // Mobile opens on the recent work while preserving the full history to the left.
-    scroller.scrollLeft = scroller.scrollWidth - scroller.clientWidth;
+    // Keep the timeline aligned to its left starting point on every screen size.
+    scroller.scrollLeft = 0;
   }, []);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let visible = false;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      window.clearTimeout(timer);
+      if (!visible) return;
+
+      timer = window.setTimeout(() => {
+        const nextIndex = (selectedIndex + 1) % timelineItems.length;
+        setLocalActiveIndex(nextIndex);
+        onSelect(nextIndex);
+      }, 5000);
+    }, { threshold: 0.25 });
+
+    observer.observe(scroller);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [onSelect, selectedIndex]);
 
   return (
     <section
@@ -81,24 +126,28 @@ export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
     >
       <div className="flex h-8 shrink-0 items-start justify-between gap-4">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2
-            id="experience-timeline-title"
-            className="truncate text-[15px] font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-[16px]"
-          >
-            Career timeline
-          </h2>
-          <span className="text-[9px] font-medium uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600 sm:hidden">
-            drag
-          </span>
+          {showTitle && (
+            <>
+              <h2
+                id="experience-timeline-title"
+                className="truncate text-[15px] font-bold tracking-tight text-zinc-800 dark:text-zinc-100 sm:text-[16px]"
+              >
+                Career timeline
+              </h2>
+              <span className="text-[9px] font-medium uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-600 sm:hidden">
+                drag
+              </span>
+            </>
+          )}
         </div>
         <span className="shrink-0 pt-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-zinc-500 dark:text-zinc-500 sm:text-[11px]">
-          2024—PRESENT
+          2025—PRESENT
         </span>
       </div>
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-4 top-[72px] z-0 grid grid-rows-3 gap-1"
+        className="pointer-events-none absolute inset-x-0 bottom-4 top-[156px] z-0 grid grid-rows-3 gap-1"
       >
         {timelineItems.map((item) => (
           <span
@@ -114,7 +163,37 @@ export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
         dir="rtl"
         className="relative min-h-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div dir="ltr" className="flex h-full w-full flex-col sm:w-[620px] 2xl:w-full">
+        <div dir="ltr" className="relative flex h-full w-full flex-col">
+          <svg
+            className={styles.creeperTrack}
+            viewBox="0 0 600 180"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M30 145 H570" fill="none" stroke="#22c55e" strokeWidth="3" strokeDasharray="7 8" />
+            <circle cx="30" cy="145" r="7" fill="#22c55e" />
+            <circle cx="570" cy="145" r="7" fill="#22c55e" />
+            <g
+              className={styles.creeper}
+              style={{ transform: `translateX(${(20 + ((selectedPosition - 3) / 94) * 440) / 6}%)` }}
+            >
+              <rect x="20" y="65" width="38" height="55" fill="#159b32" />
+              <rect x="26" y="72" width="12" height="12" fill="#36d94d" />
+              <rect x="42" y="88" width="12" height="12" fill="#087c27" />
+              <rect x="13" y="22" width="52" height="48" fill="#25bd42" />
+              <rect x="13" y="22" width="13" height="13" fill="#51e66a" />
+              <rect x="39" y="22" width="13" height="13" fill="#159b32" />
+              <rect x="23" y="37" width="12" height="12" fill="#063c19" />
+              <rect x="44" y="37" width="12" height="12" fill="#063c19" />
+              <rect x="35" y="49" width="10" height="13" fill="#063c19" />
+              <rect x="27" y="54" width="8" height="8" fill="#063c19" />
+              <rect x="45" y="54" width="8" height="8" fill="#063c19" />
+              <g className={`${styles.creeperLegs} ${isWalking ? styles.walking : ""}`}>
+                <rect x="18" y="118" width="17" height="22" fill="#087b27" />
+                <rect x="43" y="118" width="17" height="22" fill="#087b27" />
+              </g>
+            </g>
+          </svg>
           <div className="relative h-6 shrink-0 font-mono text-[9px] tracking-[0.08em] text-zinc-400 dark:text-zinc-600 sm:text-[10px]">
             <span className="absolute left-0">2025</span>
             <span className="absolute left-[59%] -translate-x-1/2">2026</span>
@@ -148,6 +227,11 @@ export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
 
             <span
               aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 z-20 w-px transition-[left,background-color] duration-700 ease-[cubic-bezier(.23,1,.32,1)]"
+              style={{ left: `${selectedPosition}%`, backgroundColor: experienceColors[selectedIndex] ?? experienceColors[0] }}
+            />
+            <span
+              aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 right-0 z-20 w-px bg-orange-500/90"
             />
 
@@ -164,13 +248,21 @@ export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
                     type="button"
                     aria-label={`View ${item.label}`}
                     aria-describedby={`experience-timeline-tip-${item.experienceIndex}`}
-                    onClick={() => onSelect(item.experienceIndex)}
+                    onClick={() => {
+                      setLocalActiveIndex(item.experienceIndex);
+                      onSelect(item.experienceIndex);
+                    }}
+                    aria-pressed={selectedIndex === item.experienceIndex}
                     className={`${styles.bar} relative flex h-8 w-full cursor-pointer items-center overflow-hidden rounded-md border px-2 text-[10px] font-bold shadow-[0_3px_10px_rgba(0,0,0,0.18)] ring-1 ring-inset ring-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
                       item.align === "end" ? "justify-end" : "justify-start"
-                    } ${item.barClassName}`}
+                    } ${item.barClassName} ${selectedIndex === item.experienceIndex ? "ring-2 ring-white/80 shadow-[0_0_0_4px_rgba(196,181,253,.9)]" : ""}`}
                   >
                     <span className="relative z-10 flex min-w-max items-center gap-1.5">
-                      <span className="relative flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-black/10 bg-white dark:border-black/15">
+                      <span
+                        className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-black/10 bg-white shadow-sm dark:border-black/15 ${
+                          item.experienceIndex === 0 ? "size-6 rounded-[6px] p-0.5" : "size-4 rounded-[4px]"
+                        }`}
+                      >
                         <Image
                           src={item.icon}
                           alt=""
@@ -179,7 +271,7 @@ export function ExperienceTimeline({ onSelect }: ExperienceTimelineProps) {
                           height={16}
                           sizes="16px"
                           quality={60}
-                          className={`size-full object-contain p-px ${item.iconClassName ?? ""}`}
+                          className={`size-full object-contain ${item.experienceIndex === 0 ? "p-0.5" : "p-px"} ${item.iconClassName ?? ""}`}
                         />
                       </span>
                       <span className="whitespace-nowrap sm:hidden">{item.shortLabel}</span>

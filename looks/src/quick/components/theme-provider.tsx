@@ -16,6 +16,7 @@ type ThemeProviderProps = {
   enableSystem?: boolean;
   disableTransitionOnChange?: boolean;
   storageKey?: string;
+  forcedTheme?: ResolvedTheme;
 };
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
@@ -49,6 +50,7 @@ export function ThemeProvider({
   enableSystem = true,
   disableTransitionOnChange = false,
   storageKey = "theme",
+  forcedTheme,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = React.useState<string>(() => {
     try {
@@ -76,7 +78,7 @@ export function ThemeProvider({
     return () => window.removeEventListener("storage", onStorage);
   }, [storageKey, defaultTheme]);
 
-  const resolvedTheme: ResolvedTheme =
+  const resolvedTheme: ResolvedTheme = forcedTheme ?? (
     theme === "system"
       ? enableSystem
         ? systemTheme
@@ -85,7 +87,7 @@ export function ThemeProvider({
           : "light"
       : theme === "dark"
         ? "dark"
-        : "light";
+        : "light");
 
   React.useEffect(() => {
     if (disableTransitionOnChange) disableTransitionsTemporarily();

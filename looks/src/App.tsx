@@ -1,22 +1,9 @@
 import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { DesktopShell } from "@/component/DesktopShell";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 import { QuickLayout } from "@quick/QuickLayout";
 
 const QuickHomePage = lazy(() => import("@quick/pages/HomePage"));
-const QuickProjectsPage = lazy(() => import("@quick/pages/ProjectsPage"));
-const QuickProjectDetailPage = lazy(() => import("@quick/pages/ProjectDetailPage"));
-const QuickExperiencePage = lazy(() => import("@quick/pages/ExperiencePage"));
-const QuickContactPage = lazy(() => import("@quick/pages/ContactPage"));
-const QuickPullRequestsPage = lazy(() => import("@quick/pages/PullRequestsPage"));
-
-const ClassicHomePage = lazy(() => import("@/pages/HomePage"));
-const AboutPage = lazy(() => import("@/pages/AboutPage"));
-const ClassicProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
-const ClassicProjectDetailPage = lazy(() => import("@/pages/ProjectDetailPage"));
-const SettingPage = lazy(() => import("@/pages/SettingPage"));
-const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 class RouteErrorBoundary extends Component<
   { children: ReactNode; resetKey: string },
@@ -61,28 +48,12 @@ function QuickRoute({ children }: { children: ReactNode }) {
   );
 }
 
-function ClassicRoute({ children }: { children: ReactNode }) {
-  return (
-    <DesktopShell>
-      <Suspense fallback={null}>{children}</Suspense>
-    </DesktopShell>
-  );
-}
-
 function RouteEffects() {
-  const { pathname, hash } = useLocation();
+  const { hash } = useLocation();
 
   useEffect(() => {
-    if (pathname === "/about") {
-      document.title = "About — Tanush Patel";
-      document.querySelector('meta[name="description"]')?.setAttribute(
-        "content",
-        "A little about Tanush Patel, designer and developer.",
-      );
-    } else {
-      document.title = SITE_TITLE;
-      document.querySelector('meta[name="description"]')?.setAttribute("content", SITE_DESCRIPTION);
-    }
+    document.title = SITE_TITLE;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", SITE_DESCRIPTION);
 
     if (hash) {
       const timer = window.setTimeout(() => {
@@ -92,7 +63,7 @@ function RouteEffects() {
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-  }, [pathname, hash]);
+  }, [hash]);
 
   return null;
 }
@@ -104,24 +75,8 @@ export default function App() {
     <RouteErrorBoundary resetKey={location.pathname}>
       <RouteEffects />
       <Routes>
-        {/* Quick experience */}
         <Route path="/" element={<QuickRoute><QuickHomePage /></QuickRoute>} />
-        <Route path="/projects" element={<QuickRoute><QuickProjectsPage /></QuickRoute>} />
-        <Route path="/project/:slug" element={<QuickRoute><QuickProjectDetailPage /></QuickRoute>} />
-        <Route path="/experience" element={<QuickRoute><QuickExperiencePage /></QuickRoute>} />
-        <Route path="/contact" element={<QuickRoute><QuickContactPage /></QuickRoute>} />
-        <Route path="/pull-requests" element={<QuickRoute><QuickPullRequestsPage /></QuickRoute>} />
-
-        {/* Classic portfolio shell */}
-        <Route path="/classic" element={<ClassicRoute><ClassicHomePage /></ClassicRoute>} />
-        <Route path="/about" element={<ClassicRoute><AboutPage /></ClassicRoute>} />
-        <Route path="/classic/projects" element={<ClassicRoute><ClassicProjectsPage /></ClassicRoute>} />
-        <Route path="/classic/project/:slug" element={<ClassicRoute><ClassicProjectDetailPage /></ClassicRoute>} />
-        <Route path="/setting" element={<ClassicRoute><SettingPage /></ClassicRoute>} />
-
-        {/* 404 */}
-        <Route path="/404" element={<QuickRoute><NotFoundPage /></QuickRoute>} />
-        <Route path="*" element={<QuickRoute><NotFoundPage /></QuickRoute>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </RouteErrorBoundary>
   );

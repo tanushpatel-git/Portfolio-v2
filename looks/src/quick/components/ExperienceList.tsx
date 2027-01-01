@@ -5,7 +5,7 @@ type ExperienceData = {
   title: string;
   role: string;
   dates: string;
-  location: string;
+  location?: string;
   src: string;
   type?: string;
   imageFit?: "contain" | "cover";
@@ -34,24 +34,20 @@ const experiences: ExperienceData[] = [
     tech: ["React", "Next.js", "TypeScript", "Node.js", "AI Agents"],
   },
   {
-    title: "Independent Projects",
-    role: "Data Science & Developer",
-    dates: "2026 - Present",
-    location: "Bhopal, India",
-    src: "/Experience-image/tlux-lazy.webp",
-    imageFit: "cover",
-    imageZoom: 1,
+    title: "Bleep Education",
+    role: "Intern",
+    dates: "Jan 2026 - Mar 2026",
+    src: "/BleepImg.png",
+    imageFit: "contain",
     description: `
-      Building AI-powered products including TLux AI, an embedding pipeline for website chatbots with live navigation
-      Working across the stack with Python, RAG pipelines, Node.js, and modern frontend frameworks
-      Shipping side projects that combine data science techniques with practical web experiences
+      Completed an internship at Bleep Education from January to March 2026
     `,
-    tech: ["Python", "RAG", "Node.js", "AI"],
+    tech: [],
   },
   {
     title: "Self-Taught Journey",
     role: "Full Stack Developer",
-    dates: "2024 - 2025",
+    dates: "2025 - Present",
     location: "Bhopal, India",
     src: "/Experience-image/codeera.webp",
     imageFit: "cover",
@@ -65,7 +61,7 @@ const experiences: ExperienceData[] = [
   },
 ];
 
-export function ExperienceList() {
+export function ExperienceList({ activeIndex = 0, onSelect }: { activeIndex?: number; onSelect?: (index: number) => void }) {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
   return (
@@ -75,7 +71,7 @@ export function ExperienceList() {
         const isLast = idx === experiences.length - 1;
 
         return (
-          <div key={idx} className="group relative">
+          <div key={idx} id={`home-experience-${idx}`} className="group relative scroll-mt-24">
             {/* Dashed bottom border for all items except the last one */}
             {!isLast && (
               <div
@@ -107,8 +103,15 @@ export function ExperienceList() {
             )}
 
             <div
-              className="flex flex-col items-start gap-2.5 py-3.5 px-4 -mx-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/20 transition-colors cursor-pointer relative z-20 rounded-lg sm:gap-3 sm:py-4 2xl:flex-row 2xl:items-center 2xl:justify-between"
-              onClick={() => setOpenIdx(isOpen ? null : idx)}
+              className="flex flex-col items-start gap-2.5 py-3.5 px-4 -mx-4 transition-[background-color,box-shadow] duration-500 cursor-pointer relative z-20 rounded-lg sm:gap-3 sm:py-4 2xl:flex-row 2xl:items-center 2xl:justify-between"
+              style={activeIndex === idx ? {
+                backgroundColor: ["rgba(3,105,161,.22)", "rgba(109,40,217,.22)", "rgba(4,120,87,.22)"][idx],
+                boxShadow: `inset 3px 0 0 ${["#0369a1", "#6d28d9", "#047857"][idx]}`,
+              } : undefined}
+              onClick={() => {
+                setOpenIdx(isOpen ? null : idx);
+                onSelect?.(idx);
+              }}
             >
               <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                 <div className="size-10 shrink-0 rounded-[10px] border border-black/10 bg-zinc-50 p-[2px] shadow-sm shadow-black/15 dark:border-zinc-800 dark:bg-[#111111] dark:shadow-md dark:shadow-black/50">
@@ -157,9 +160,11 @@ export function ExperienceList() {
                     <polyline points="6 9 12 15 18 9"></polyline>
                   </svg>
                 </div>
-                <span className="text-[13px] sm:text-[14px] text-zinc-500 dark:text-zinc-400">
-                  {item.location}
-                </span>
+                {item.location && (
+                  <span className="text-[13px] sm:text-[14px] text-zinc-500 dark:text-zinc-400">
+                    {item.location}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -168,7 +173,10 @@ export function ExperienceList() {
               className={`-mx-4 grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.33,1,0.68,1)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                 }`}
             >
-              <div className="overflow-hidden">
+              <div
+                className="overflow-hidden rounded-b-lg transition-colors duration-500"
+                style={activeIndex === idx ? { backgroundColor: ["rgba(3,105,161,.10)", "rgba(109,40,217,.10)", "rgba(4,120,87,.10)"][idx] } : undefined}
+              >
                 <div
                   className={`${isOpen ? "pb-4 pt-0 opacity-100 translate-y-0" : "pb-0 pt-0 opacity-0 -translate-y-2"
                     } transition-all duration-500 ease-[cubic-bezier(0.33,1,0.68,1)] pl-6 pr-8 text-[14px] text-zinc-600 dark:text-zinc-400`}

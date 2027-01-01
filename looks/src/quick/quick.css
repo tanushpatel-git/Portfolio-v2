@@ -1,6 +1,18 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+html,
+body {
+  overflow-x: clip;
+}
+
+@supports not (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -175,4 +187,68 @@
 
 .quick-root .highlights-track:hover {
   animation-play-state: paused;
+}
+
+
+/* Keep the Home navigation aligned to the available portfolio width. */
+.quick-root {
+  container-type: inline-size;
+}
+
+.home-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(18px, 3cqw, 38px);
+  row-gap: 10px;
+}
+
+.home-header-links { display: contents; }
+.home-header-nav { display: flex; align-items: center; gap: clamp(12px, 2cqw, 22px); }
+.home-header-actions { display: flex; align-items: center; gap: 12px; }
+.home-header-search > button { min-width: 0; width: 210px; }
+.home-header-actions > a { white-space: nowrap; }
+
+@container (max-width: 780px) {
+  .home-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-header-nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: 3px; }
+  .home-header-actions { grid-column: 2; grid-row: 1; }
+}
+
+@container (max-width: 480px) {
+  .home-header { column-gap: 8px; }
+  .home-header-actions { gap: 8px; }
+  .home-header-search > button { width: 36px; padding: 0; justify-content: center; }
+  .home-header-search > button > span, .home-header-search > button > kbd { display: none; }
+  .home-header-nav { justify-content: space-between; gap: 8px; font-size: 14px; }
+}
+
+
+@keyframes achievement-name-arrive {
+  from { opacity: 0.55; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.achievement-name-active {
+  animation: achievement-name-arrive 500ms ease 1200ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-name-active { animation: none; }
+}
+
+
+@keyframes achievement-letter-arrive {
+  from { opacity: 0; transform: translateY(0.55em); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.achievement-display-letter {
+  display: inline-block;
+  animation: achievement-letter-arrive 480ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(300ms + var(--letter-index) * 22ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-display-letter { animation: none; }
 }

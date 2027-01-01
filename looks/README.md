@@ -1,50 +1,37 @@
-# Tanush Patel Portfolio (React + Vite)
+# Tanush Patel Portfolio
 
-This portfolio is a plain **React 19** single-page application built with **Vite 7**, **React Router**, and **Tailwind CSS v4**. (Previously Next.js; no Next.js server or dependencies remain.)
+A React 19 portfolio built with Vite, TypeScript, and Tailwind CSS v4.
 
-## Getting started
+## Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Editing any file under `src/` hot-reloads in the browser.
+Open http://localhost:3000.
 
-## Scripts
+## Checks and production build
 
-- `npm run dev` — regenerate `sitemap.xml` / `robots.txt` and start the Vite dev server on port `3000`.
-- `npm run build` — type-check with TypeScript and produce the production bundle in `dist/`.
-- `npm run preview` — serve the production build locally on port `3000`.
-- `npm run lint` — run ESLint.
-
-## Environment variables
-
-All client environment variables use Vite's `VITE_` prefix (see `.env.example`):
-
-- `VITE_SITE_URL` — public origin used in `sitemap.xml` and `robots.txt` (defaults to `http://localhost:3000`).
-
-GitHub profile, repo, contribution, and organization data are fetched directly in the browser from public, CORS-enabled GitHub endpoints and cached in `localStorage` (no backend or `GITHUB_TOKEN` required).
-
-## Project structure
-
-```
-index.html            HTML entry with SEO metadata, fonts, and theme boot script
-public/               Static assets (images, audio, videos, fonts, _redirects)
-scripts/              Build helper that generates public/sitemap.xml and robots.txt
-src/
-  main.tsx            React root + BrowserRouter
-  App.tsx             Route definitions (React Router)
-  index.css           Tailwind v4 + Geist @font-face setup + global styles
-  pages/              Route-level pages (classic pages under /classic, /about, /setting)
-  component/          Shared components, plus Image.tsx and Link.tsx helpers
-  lib/                Utilities and client-side GitHub data fetching
-  quick/              Quick layout, pages, components, and local theme provider
+```bash
+npm run lint
+npm run build
+npm run preview
 ```
 
-## Routes
+The build type-checks the application and writes the production site to `dist/`.
 
-- Quick experience: `/`, `/projects`, `/project/:slug`, `/experience`, `/contact`, `/pull-requests`
-- Classic portfolio shell: `/classic`, `/about`, `/classic/projects`, `/classic/project/:slug`, `/setting`
+## Deployment
 
-Because routing happens in the browser (`BrowserRouter`), static hosts need a SPA fallback rewrite to `index.html`. `public/_redirects` is included for Netlify and `vercel.json` is included for Vercel.
+Set `VITE_SITE_URL` to the public site origin before building. The sitemap and robots file are generated from this value. The default is `http://localhost:3000`.
+
+The app uses a single homepage at `/` with in-page navigation. SPA fallback configuration is included for Netlify and Vercel.
+
+## Structure
+
+- `src/main.tsx` and `src/App.tsx` bootstrap the app and define routing.
+- `src/quick/pages/HomePage.tsx` assembles the homepage.
+- `src/quick/components/` contains the interactive sections and UI.
+- `src/quick/data/projectsData.ts` contains the project entries.
+- `public/` contains the media and static files served by Vite.
+- `scripts/generate-sitemap.mjs` generates the sitemap and robots file.
